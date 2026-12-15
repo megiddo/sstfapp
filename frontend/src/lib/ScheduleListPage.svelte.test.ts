@@ -237,4 +237,94 @@ describe('ScheduleListPage', () => {
       expect(navigate).toHaveBeenCalledWith('/schedules/8');
     });
   });
+
+  it('exports a plan in the chosen format', async () => {
+    const blob = new Blob(['plan']);
+    const downloadPlan = vi.fn(async () => ({
+      ok: true as const,
+      blob,
+      filename: 'sstf-plan-hypertrophy.md',
+    }));
+    const saveFile = vi.fn();
+    render(ScheduleListPage, {
+      props: {
+        loadSchedules: async () => ({ ok: true as const, schedules: [hypertrophy, cut] }),
+        downloadPlan,
+        saveFile,
+      },
+    });
+    await waitFor(() => {
+      expect(screen.getAllByRole('button', { name: 'Export' })).toHaveLength(2);
+    });
+    await fireEvent.click(screen.getAllByRole('button', { name: 'Export' })[0]);
+    expect(screen.getByTestId('export-plan-sheet')).toBeInTheDocument();
+    expect(screen.getByText(/Download “Hypertrophy”/)).toBeInTheDocument();
+    expect(downloadPlan).not.toHaveBeenCalled();
+    await fireEvent.click(
+      within(screen.getByRole('dialog', { name: 'Export plan' })).getByRole('button', {
+        name: 'Markdown',
+      }),
+    );
+    await waitFor(() => {
+      expect(downloadPlan).toHaveBeenCalledWith(1, 'markdown');
+      expect(saveFile).toHaveBeenCalledWith(blob, 'sstf-plan-hypertrophy.md');
+    });
+    expect(screen.queryByTestId('export-plan-sheet')).not.toBeInTheDocument();
+  });
+
+  it('cancels the export sheet without downloading', async () => {
+    const downloadPlan = vi.fn();
+    const saveFile = vi.fn();
+    render(ScheduleListPage, {
+      props: {
+        loadSchedules: async () => ({ ok: true as const, schedules: [cut] }),
+        downloadPlan,
+        saveFile,
+      },
+    });
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Export' })).toBeInTheDocument();
+    });
+    await fireEvent.click(screen.getByRole('button', { name: 'Export' }));
+    await fireEvent.click(
+      within(screen.getByRole('dialog', { name: 'Export plan' })).getByRole('button', {
+        name: 'Cancel',
+      }),
+    );
+    expect(screen.queryByTestId('export-plan-sheet')).not.toBeInTheDocument();
+    expect(downloadPlan).not.toHaveBeenCalled();
+    expect(saveFile).not.toHaveBeenCalled();
+  });
+
+  it('surfaces export failures in the page error line', async () => {
+    const downloadPlan = vi.fn(async () => ({
+      ok: false as const,
+      status: 404,
+      code: 'not_found',
+      message: 'Schedule not found',
+    }));
+    const saveFile = vi.fn();
+    render(ScheduleListPage, {
+      props: {
+        loadSchedules: async () => ({ ok: true as const, schedules: [cut] }),
+        downloadPlan,
+        saveFile,
+      },
+    });
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Export' })).toBeInTheDocument();
+    });
+    await fireEvent.click(screen.getByRole('button', { name: 'Export' }));
+    await fireEvent.click(
+      within(screen.getByRole('dialog', { name: 'Export plan' })).getByRole('button', {
+        name: 'JSON',
+      }),
+    );
+    await waitFor(() => {
+      expect(downloadPlan).toHaveBeenCalledWith(2, 'json');
+      expect(screen.getByRole('alert')).toHaveTextContent('Schedule not found');
+    });
+    expect(screen.queryByTestId('export-plan-sheet')).not.toBeInTheDocument();
+    expect(saveFile).not.toHaveBeenCalled();
+  });
 });

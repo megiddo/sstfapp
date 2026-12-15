@@ -1,6 +1,12 @@
 <script lang="ts">
   import ActivePill from './ActivePill.svelte';
   import ConfirmSheet from './ConfirmSheet.svelte';
+  import ExportPlanSheet from './ExportPlanSheet.svelte';
+  import {
+    downloadPlanExport,
+    triggerBrowserDownload,
+    type PlanExportFormat,
+  } from './export';
   import EmptyState from './EmptyState.svelte';
   import PhoneShell from './PhoneShell.svelte';
   import {
@@ -24,6 +30,8 @@
     saveExercises = replaceSetExercises,
     makeActive = activateSchedule,
     makeArchived = archiveSchedule,
+    downloadPlan = downloadPlanExport,
+    saveFile = triggerBrowserDownload,
   }: {
     navigate?: (path: string) => Promise<void> | void;
     loadSchedules?: typeof listSchedules;
@@ -33,6 +41,8 @@
     saveExercises?: typeof replaceSetExercises;
     makeActive?: typeof activateSchedule;
     makeArchived?: typeof archiveSchedule;
+    downloadPlan?: typeof downloadPlanExport;
+    saveFile?: typeof triggerBrowserDownload;
   } = $props();
 
   let schedules: Schedule[] = $state([]);
@@ -41,6 +51,7 @@
   let loaded = $state(false);
   let archiveId = $state<number | null>(null);
   let copyId = $state<number | null>(null);
+  let exportId = $state<number | null>(null);
 
   $effect(() => {
     void refresh();
@@ -84,6 +95,17 @@
       return;
     }
     await refresh();
+  }
+
+  async function handleExport(id: number, format: PlanExportFormat) {
+    exportId = null;
+    const result = await downloadPlan(id, format);
+    if (!result.ok) {
+      error = result.message;
+      return;
+    }
+    error = '';
+    saveFile(result.blob, result.filename);
   }
 
   async function handleCopy(id: number) {
@@ -150,6 +172,9 @@
           <button type="button" class="secondary" onclick={() => (copyId = schedule.id)}>
             Copy
           </button>
+          <button type="button" class="secondary" onclick={() => (exportId = schedule.id)}>
+            Export
+          </button>
           <button type="button" class="secondary" onclick={() => (archiveId = schedule.id)}>
             Archive
           </button>
@@ -184,6 +209,18 @@
       }
     }}
     onCancel={() => (copyId = null)}
+  />
+{/if}
+
+{#if exportId !== null}
+  <ExportPlanSheet
+    scheduleName={schedules.find((schedule) => schedule.id === exportId)?.name ?? ''}
+    onSelect={(format) => {
+      if (exportId !== null) {
+        void handleExport(exportId, format);
+      }
+    }}
+    onCancel={() => (exportId = null)}
   />
 {/if}
 

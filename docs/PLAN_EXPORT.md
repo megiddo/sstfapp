@@ -124,7 +124,7 @@ for an empty set, `_No sets yet._` for an empty schedule.
       (all three formats, empty schedule/set, quoting/escaping, slug rules).
 - [x] M2 API: service, controller action, route, DI + integration tests
       (auth, 404s, bad format, headers, per-user isolation, no account data).
-- [ ] M3 Frontend: `downloadPlanExport`, export sheet, schedule-card action +
+- [x] M3 Frontend: `downloadPlanExport`, export sheet, schedule-card action +
       unit/component tests (success per format, failure surfaces, cancel).
 - [ ] M4 Docs + version bump to 0.1.10.
 - [ ] M5 Hygiene gates in Docker on hal9k, all locked thresholds:
