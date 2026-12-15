@@ -163,6 +163,19 @@ Companion docs: [DESIGN.md](./DESIGN.md), [UI.md](./UI.md).
 
 ---
 
+## Phase 8 — Exercise plan exporter (v0.1.10)
+
+**Goal:** Share one schedule as a plan file without handing over the whole account database.
+
+- [x] `GET /api/schedules/:id/export?format=json|csv|markdown` (default JSON, versioned `sstf-exercise-plan` v1)
+- [x] Sets in week order, exercises in order; no account data, logs, or internal ids; `global_exercise_id` kept for a future importer
+- [x] Unknown/archived/other-user schedule → `404 not_found`; unknown format → `400 invalid_request`
+- [x] **Export** action on each schedule card with a JSON / CSV / Markdown bottom sheet
+
+**Exit:** A schedule downloads as `sstf-plan-{slug}.{json|csv|md}` from the schedules page, and the file contains the plan and nothing else. Design and checklist: [PLAN_EXPORT.md](./PLAN_EXPORT.md).
+
+---
+
 ## Suggested sequence inside a phase
 
 1. Schema / API + a curl or PHPUnit check  

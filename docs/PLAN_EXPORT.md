@@ -126,7 +126,7 @@ for an empty set, `_No sets yet._` for an empty schedule.
       (auth, 404s, bad format, headers, per-user isolation, no account data).
 - [x] M3 Frontend: `downloadPlanExport`, export sheet, schedule-card action +
       unit/component tests (success per format, failure surfaces, cancel).
-- [ ] M4 Docs + version bump to 0.1.10.
+- [x] M4 Docs + version bump to 0.1.10.
 - [ ] M5 Hygiene gates in Docker on hal9k, all locked thresholds:
       PHPUnit green, PHP coverage ≥ 95%, Infection MSI ≥ 80%;
       Vitest green, Svelte coverage ≥ 95%, Stryker ≥ 70%.

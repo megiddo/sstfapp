@@ -271,10 +271,13 @@ All `/api/*` except auth endpoints require a valid session.
 | `POST` | `/api/logs` | One exercise: `{ set_id, global_exercise_id, weight, reps, notes? }`. |
 | `GET` | `/api/logs` | History, filters `from`, `to`, `exercise_id`. |
 | `GET` | `/api/export` | Download the user SQLite file. |
+| `GET` | `/api/schedules/:id/export` | Download one schedule as a shareable exercise plan. Query `format=json\|csv\|markdown` (default `json`). |
 
 `POST /api/logs` resolves schedule/set/exercise names server-side from current rows, then snapshots them. Logging is **per exercise**, not a whole-session commit — gym connections drop.
 
 Response envelope: `{ data }` or `{ error: { code, message } }` with 4xx/5xx. Dates in UTC; the client renders in `account.timezone`.
+
+Plan export (`GET /api/schedules/:id/export`) is the shareable counterpart to the SQLite backup: one live schedule, its sets in week order, and each set's exercises in order — no account data, no logs, no internal row ids (`global_exercise_id` is kept so a future importer can re-link to the catalog). JSON is versioned (`format: "sstf-exercise-plan"`, `version: 1`, `exported_at` in UTC); CSV is one row per exercise (an empty set still gets a row); Markdown is a human-readable week plan. Downloads are named `sstf-plan-{slug}.{json|csv|md}` from the schedule name. Unknown, archived, or another user's schedule id is `404 not_found`, like the other schedule routes; an unknown `format` is `400 invalid_request`. See [PLAN_EXPORT.md](./PLAN_EXPORT.md).
 
 ## 7. Backend structure (Slim)
 
@@ -331,7 +334,7 @@ Canonical layout is a single ~390px column. `app.html` must set `viewport` (`wid
 - Security headers on every response: `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY`, and a CSP that allows the SPA (`'self'`) without third-party Google scripts.
 - Structured JSON logs to STDERR. Info logs may include `email_hash` but never raw emails, ID tokens, or passwords.
 - Optional `X-Request-Id` request/response header.
-- Export is authenticated and returns only the caller’s file.
+- Export is authenticated and returns only the caller’s file. Plan export carries no account data or logs, so it is safe to share.
 
 ## 10. Decisions already locked
 

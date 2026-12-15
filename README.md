@@ -132,6 +132,8 @@ cp data/users/*.sqlite ~/Backups/sstf/
 
 `GET /api/export` (Settings → Download my data) is the same file the server uses.
 
+To share just a workout plan — no account data, no logs — use **Export** on a schedule card (Schedules → Export), or `GET /api/schedules/{id}/export?format=json|csv|markdown`. JSON is the versioned, machine-readable form a future importer would consume; CSV suits spreadsheets; Markdown pastes anywhere. The download is named `sstf-plan-{schedule-slug}.{json|csv|md}`.
+
 **Restore** — put that file back under the same hash the server uses for that login. A new machine can restore this way and sign in with the same Google email, or the password username bound to that file.
 
 1. Compute the filename, for example `echo -n 'you@gmail.com' | md5` (or `md5sum` / `md5 -s`). Password-only accounts use the same hash of the username.

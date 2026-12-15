@@ -125,7 +125,8 @@ If no active schedule, or the active schedule has no sets, or a set has no exerc
 
 - Cards: name, set count, **Active** pill on one of them
 - Tap card → week editor
-- Trailing / overflow: Activate, Archive (confirm before archive)
+- Trailing / overflow: Activate, Copy, Export, Archive (confirm before archive)
+- **Export** opens a bottom sheet (JSON / CSV / Markdown / Cancel) and downloads that schedule as a shareable plan; failures show in the page error line
 - Full-width **New schedule** button (sticky above the bottom nav, not a tiny FAB that fights the nav)
 - Creating the first schedule auto-activates it and routes to the editor
 
@@ -266,6 +267,9 @@ Hard requirements for MVP (not polish):
 | Switcher mark | Now |
 | Log success | Logged |
 | Export | Download my data |
+| Plan export action | Export |
+| Plan export sheet | Export plan — Download “{name}” as a shareable plan. No logs or account data. |
+| Plan export formats | JSON / CSV / Markdown |
 | Units | Pounds (lb) / Kilograms (kg) |
 
 Do not use “failure” in button labels. The product name already says it. Buttons: **Log**, **Change**, **Add set**, **Remove set**, **Add exercise**.
