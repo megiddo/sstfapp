@@ -122,7 +122,7 @@ for an empty set, `_No sets yet._` for an empty schedule.
 
 - [x] M1 Backend: format enum, value object, pure exporter + unit tests
       (all three formats, empty schedule/set, quoting/escaping, slug rules).
-- [ ] M2 API: service, controller action, route, DI + integration tests
+- [x] M2 API: service, controller action, route, DI + integration tests
       (auth, 404s, bad format, headers, per-user isolation, no account data).
 - [ ] M3 Frontend: `downloadPlanExport`, export sheet, schedule-card action +
       unit/component tests (success per format, failure surfaces, cancel).
