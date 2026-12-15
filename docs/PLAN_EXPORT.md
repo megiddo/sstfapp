@@ -120,7 +120,7 @@ for an empty set, `_No sets yet._` for an empty schedule.
 
 ## Milestone checklist
 
-- [ ] M1 Backend: format enum, value object, pure exporter + unit tests
+- [x] M1 Backend: format enum, value object, pure exporter + unit tests
       (all three formats, empty schedule/set, quoting/escaping, slug rules).
 - [ ] M2 API: service, controller action, route, DI + integration tests
       (auth, 404s, bad format, headers, per-user isolation, no account data).
