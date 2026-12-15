@@ -87,12 +87,30 @@ final class JsonLoggerTest extends TestCase
 
     public function testStderrFactoryReturnsLogger(): void
     {
-        $disabled = JsonLogger::stderr(false);
-        $disabled->info('noop');
-        $this->assertInstanceOf(JsonLogger::class, $disabled);
+        // Write to a temp file, never real STDERR: Infection stops its
+        // initial test run on the first STDERR output.
+        $target = tempnam(sys_get_temp_dir(), 'sstf-log-');
+        $this->assertIsString($target);
+        try {
+            $disabled = JsonLogger::stderr(false, $target);
+            $disabled->info('noop');
+            $this->assertInstanceOf(JsonLogger::class, $disabled);
+            $this->assertSame('', (string) file_get_contents($target));
 
-        $enabled = JsonLogger::stderr(true);
-        $enabled->info('http.request', ['path' => '/api/health', 'status' => 200]);
-        $this->assertInstanceOf(JsonLogger::class, $enabled);
+            $enabled = JsonLogger::stderr(true, $target);
+            $enabled->info('http.request', ['path' => '/api/health', 'status' => 200]);
+            $this->assertInstanceOf(JsonLogger::class, $enabled);
+            $payload = json_decode(
+                trim((string) file_get_contents($target)),
+                true,
+                512,
+                JSON_THROW_ON_ERROR,
+            );
+            $this->assertSame('http.request', $payload['event']);
+            $this->assertSame('/api/health', $payload['path']);
+            $this->assertSame(200, $payload['status']);
+        } finally {
+            unlink($target);
+        }
     }
 }

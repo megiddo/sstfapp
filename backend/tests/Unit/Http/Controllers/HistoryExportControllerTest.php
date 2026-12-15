@@ -28,7 +28,9 @@ use Sstf\Api\Infrastructure\Sqlite\SetRepository;
 use Sstf\Api\Infrastructure\Sqlite\UserDbFactory;
 use Sstf\Api\Infrastructure\Sqlite\UserDirectory;
 use Sstf\Api\Services\ExportService;
+use Sstf\Api\Domain\ExercisePlanExporter;
 use Sstf\Api\Services\LogService;
+use Sstf\Api\Services\PlanExportService;
 use Sstf\Api\Services\ScheduleService;
 use Sstf\Api\Services\SetService;
 use Sstf\Api\Tests\Fakes\FakeClock;
@@ -94,7 +96,15 @@ final class HistoryExportControllerTest extends TestCase
             new SetRepository($this->users, $this->clock),
             $logRepo,
         ));
-        $this->export = new ExportController(new ExportService($directory, $this->users));
+        $this->export = new ExportController(
+            new ExportService($directory, $this->users),
+            new PlanExportService(
+                new ScheduleRepository($this->users, $this->clock),
+                new SetRepository($this->users, $this->clock),
+                new ExercisePlanExporter(),
+                $this->clock,
+            ),
+        );
     }
 
     protected function tearDown(): void

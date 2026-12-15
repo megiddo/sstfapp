@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 $_ENV['APP_ENV'] = 'testing';
+$_ENV['APP_URL'] = '';
 $_ENV['APP_DEBUG'] = 'false';
 $_ENV['DATA_PATH'] = sys_get_temp_dir() . '/sstf-data-' . getmypid();
 $_ENV['SESSION_SECRET'] = 'testing-session-secret-key';
@@ -12,6 +13,7 @@ $_ENV['GOOGLE_REDIRECT_URI'] = 'http://localhost:27180/api/auth/google/callback'
 $_ENV['SESSION_PATH'] = $_ENV['DATA_PATH'] . '/sessions';
 
 putenv('APP_ENV=testing');
+putenv('APP_URL=');
 putenv('APP_DEBUG=false');
 putenv('DATA_PATH=' . $_ENV['DATA_PATH']);
 putenv('SESSION_SECRET=' . $_ENV['SESSION_SECRET']);

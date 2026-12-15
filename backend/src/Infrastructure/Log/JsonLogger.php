@@ -18,10 +18,10 @@ final class JsonLogger
     ) {
     }
 
-    public static function stderr(bool $enabled): self
+    public static function stderr(bool $enabled, string $target = 'php://stderr'): self
     {
-        return new self($enabled, static function (string $line): void {
-            file_put_contents('php://stderr', $line, FILE_APPEND);
+        return new self($enabled, static function (string $line) use ($target): void {
+            file_put_contents($target, $line, FILE_APPEND);
         });
     }
 

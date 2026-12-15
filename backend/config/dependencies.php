@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sstf\Api\Domain\ClockInterface;
+use Sstf\Api\Domain\ExercisePlanExporter;
 use Sstf\Api\Domain\SystemClock;
 use Sstf\Api\Http\Controllers\AuthController;
 use Sstf\Api\Http\Controllers\ExerciseController;
@@ -43,6 +44,7 @@ use Sstf\Api\Services\ExerciseService;
 use Sstf\Api\Services\ExportService;
 use Sstf\Api\Services\HealthService;
 use Sstf\Api\Services\LogService;
+use Sstf\Api\Services\PlanExportService;
 use Sstf\Api\Services\ScheduleService;
 use Sstf\Api\Services\SetService;
 use Sstf\Api\Services\SuggestedExerciseService;
@@ -294,8 +296,22 @@ return [
         );
     },
 
+    ExercisePlanExporter::class => static fn (): ExercisePlanExporter => new ExercisePlanExporter(),
+
+    PlanExportService::class => static function ($c): PlanExportService {
+        return new PlanExportService(
+            $c->get(ScheduleRepository::class),
+            $c->get(SetRepository::class),
+            $c->get(ExercisePlanExporter::class),
+            $c->get(ClockInterface::class),
+        );
+    },
+
     ExportController::class => static function ($c): ExportController {
-        return new ExportController($c->get(ExportService::class));
+        return new ExportController(
+            $c->get(ExportService::class),
+            $c->get(PlanExportService::class),
+        );
     },
 
     SessionAuth::class => static function ($c): SessionAuth {

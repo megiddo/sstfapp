@@ -64,19 +64,51 @@ async function readErrorBody(response: Response): Promise<unknown> {
   }
 }
 
-export async function downloadExport(
-  fetcher: typeof fetch = fetch,
+async function downloadFile(
+  path: string,
+  fallbackFilename: string,
+  fetcher: typeof fetch,
 ): Promise<{ ok: true; blob: Blob; filename: string } | ApiFail> {
   try {
-    const response = await fetcher('/api/export', { method: 'GET', credentials: 'include' });
+    const response = await fetcher(path, { method: 'GET', credentials: 'include' });
     if (response.status !== 200) {
       return fail(response.status, await readErrorBody(response));
     }
     const blob = await response.blob();
     const filename =
-      parseContentDispositionFilename(response.headers.get('Content-Disposition')) ?? EXPORT_FILENAME;
+      parseContentDispositionFilename(response.headers.get('Content-Disposition')) ?? fallbackFilename;
     return { ok: true, blob, filename };
   } catch {
     return fail(0, null);
   }
+}
+
+export async function downloadExport(
+  fetcher: typeof fetch = fetch,
+): Promise<{ ok: true; blob: Blob; filename: string } | ApiFail> {
+  return downloadFile('/api/export', EXPORT_FILENAME, fetcher);
+}
+
+export type PlanExportFormat = 'json' | 'csv' | 'markdown';
+
+const PLAN_EXPORT_EXTENSIONS: Record<PlanExportFormat, string> = {
+  json: 'json',
+  csv: 'csv',
+  markdown: 'md',
+};
+
+export function planExportFallbackFilename(format: PlanExportFormat): string {
+  return `sstf-plan-schedule.${PLAN_EXPORT_EXTENSIONS[format]}`;
+}
+
+export async function downloadPlanExport(
+  scheduleId: number,
+  format: PlanExportFormat,
+  fetcher: typeof fetch = fetch,
+): Promise<{ ok: true; blob: Blob; filename: string } | ApiFail> {
+  return downloadFile(
+    `/api/schedules/${scheduleId}/export?format=${format}`,
+    planExportFallbackFilename(format),
+    fetcher,
+  );
 }

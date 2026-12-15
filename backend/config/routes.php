@@ -62,4 +62,5 @@ return static function (App $app): void {
     $app->delete('/api/logs/{id}', [LogController::class, 'delete'])
         ->add($json);
     $app->get('/api/export', [ExportController::class, 'download']);
+    $app->get('/api/schedules/{id}/export', [ExportController::class, 'plan']);
 };
